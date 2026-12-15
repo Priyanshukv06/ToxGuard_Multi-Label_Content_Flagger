@@ -2,8 +2,14 @@
 Pydantic request/response schemas for ToxGuard Multi-Label Content Flagger.
 """
 
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, List
+from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Annotated, Literal, Optional, Dict, List
+
+
+ModelChoice = Literal["multilabel", "two_stage", "transformer", "both"]
+ThresholdPreset = Literal["lenient", "moderate", "balanced", "cautious", "aggressive"]
+LimitedText = Annotated[str, Field(min_length=1, max_length=4000)]
+MAX_BATCH_CHARACTERS = 20_000
 
 
 # Threshold presets based on optimal validation F1 scores
@@ -26,26 +32,14 @@ TWO_STAGE_PRESETS = {
     "aggressive": {"toxicity": 0.45, "obscene": 0.30, "sexual_explicit": 0.25, "identity_attack": 0.35, "insult": 0.40, "threat": 0.20},
 }
 
-# Fallback presets for the transformer model, in the same style as the two tables
-# above. app/inference.py overrides these per-class centers with the model's own
-# trained optimal_thresholds (from models/transformer_inference_artifacts.json)
-# when that file exists, so these numbers only matter before training completes.
-TRANSFORMER_PRESETS = {
-    "lenient":    {"toxicity": 0.65, "obscene": 0.50, "sexual_explicit": 0.45, "identity_attack": 0.55, "insult": 0.60, "threat": 0.45},
-    "moderate":   {"toxicity": 0.60, "obscene": 0.45, "sexual_explicit": 0.40, "identity_attack": 0.50, "insult": 0.55, "threat": 0.40},
-    "balanced":   {"toxicity": 0.55, "obscene": 0.40, "sexual_explicit": 0.35, "identity_attack": 0.45, "insult": 0.50, "threat": 0.35},
-    "cautious":   {"toxicity": 0.50, "obscene": 0.35, "sexual_explicit": 0.30, "identity_attack": 0.40, "insult": 0.45, "threat": 0.30},
-    "aggressive": {"toxicity": 0.45, "obscene": 0.30, "sexual_explicit": 0.25, "identity_attack": 0.35, "insult": 0.40, "threat": 0.25},
-}
-
 class PredictRequest(BaseModel):
-    text: str = Field(..., description="Text to analyze")
-    model_choice: str = Field(
+    text: LimitedText = Field(..., description="Text to analyze (up to 4,000 characters)")
+    model_choice: ModelChoice = Field(
         "both", 
         description="Model to use: 'multilabel', 'two_stage', 'transformer', or 'both' "
                      "('both' = multilabel OR two_stage; transformer is a separate, optional third model)"
     )
-    threshold_preset: str = Field(
+    threshold_preset: ThresholdPreset = Field(
         "balanced",
         description="Threshold preset: 'lenient', 'moderate', 'balanced', 'cautious', 'aggressive'"
     )
@@ -55,10 +49,26 @@ class PredictRequest(BaseModel):
                      "attention-rollout importance scores in the 'explanation' field."
     )
 
+    @field_validator("text")
+    @classmethod
+    def reject_blank_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Text must not be blank")
+        return value
+
 class BatchPredictRequest(BaseModel):
-    texts: list[str] = Field(..., description="List of texts to analyze")
-    model_choice: str = Field("both")
-    threshold_preset: str = Field("balanced")
+    texts: list[LimitedText] = Field(..., min_length=1, max_length=50,
+                                    description="1 to 50 comments, each up to 4,000 characters")
+    model_choice: ModelChoice = Field("both")
+    threshold_preset: ThresholdPreset = Field("balanced")
+
+    @model_validator(mode="after")
+    def check_texts(self):
+        if any(not text.strip() for text in self.texts):
+            raise ValueError("Batch comments must not be blank")
+        if sum(len(text) for text in self.texts) > MAX_BATCH_CHARACTERS:
+            raise ValueError(f"Batch may contain at most {MAX_BATCH_CHARACTERS:,} characters")
+        return self
 
 class WordImportance(BaseModel):
     token: str

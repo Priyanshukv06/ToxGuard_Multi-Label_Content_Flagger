@@ -10,12 +10,13 @@ Run in the training env (has pandas + scikit-learn + tensorflow):
 
 Outputs per model (multilabel, two_stage):
   - threshold-free per-class ROC-AUC and PR-AUC (average precision)
-  - per-preset (lenient..aggressive) per-class precision/recall/F1 + macro/micro F1
-    and the real toxic flag-rate ("Filtered %")
+  - BiLSTM per-preset (lenient..aggressive) precision/recall/F1, macro/micro F1,
+    and the toxic flag-rate
   - metrics at the F1-optimal thresholds from the training artifacts
 """
 
 import os
+os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 import sys
 import json
 import time
@@ -35,7 +36,8 @@ from app.model_loader import tf_standardize         # noqa: E402  (load-critical
 
 # ---- Config -----------------------------------------------------------------
 MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
-TEST_CSV = os.path.join(PROJECT_ROOT, "data", "input", "test_split.csv")
+DATA_DIR = os.environ.get("TOXGUARD_DATA_DIR", os.path.join(PROJECT_ROOT, "data", "input"))
+TEST_CSV = os.path.join(DATA_DIR, "test_split.csv")
 OUT_PATH = os.path.join(MODELS_DIR, "metrics.json")
 BATCH_SIZE = 512
 
@@ -57,14 +59,6 @@ TWO_STAGE_PRESETS = {
     "cautious":   {"toxicity": 0.50, "obscene": 0.35, "sexual_explicit": 0.30, "identity_attack": 0.40, "insult": 0.45, "threat": 0.25},
     "aggressive": {"toxicity": 0.45, "obscene": 0.30, "sexual_explicit": 0.25, "identity_attack": 0.35, "insult": 0.40, "threat": 0.20},
 }
-TRANSFORMER_PRESETS = {
-    "lenient":    {"toxicity": 0.65, "obscene": 0.50, "sexual_explicit": 0.45, "identity_attack": 0.55, "insult": 0.60, "threat": 0.45},
-    "moderate":   {"toxicity": 0.60, "obscene": 0.45, "sexual_explicit": 0.40, "identity_attack": 0.50, "insult": 0.55, "threat": 0.40},
-    "balanced":   {"toxicity": 0.55, "obscene": 0.40, "sexual_explicit": 0.35, "identity_attack": 0.45, "insult": 0.50, "threat": 0.35},
-    "cautious":   {"toxicity": 0.50, "obscene": 0.35, "sexual_explicit": 0.30, "identity_attack": 0.40, "insult": 0.45, "threat": 0.30},
-    "aggressive": {"toxicity": 0.45, "obscene": 0.30, "sexual_explicit": 0.25, "identity_attack": 0.35, "insult": 0.40, "threat": 0.25},
-}
-
 
 def _load_json(path):
     with open(path) as f:
@@ -155,7 +149,7 @@ def _evaluate_transformer(texts, Y):
         target_cols = art["target_cols"]
         max_len = int(art.get("max_len", 128))
         model = _DistilBertMultiLabel(backbone, len(target_cols))
-        model.classifier.load_state_dict(torch.load(os.path.join(model_dir, "classifier_head.pt"), map_location="cpu"))
+        model.classifier.load_state_dict(torch.load(os.path.join(model_dir, "classifier_head.pt"), map_location="cpu", weights_only=True))
         model.eval()
 
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -179,7 +173,6 @@ def _evaluate_transformer(texts, Y):
             "pr_auc": prauc,
             "optimal": _metrics_at(Y, probs, opt_vec),
             "optimal_thresholds": {c: float(art["optimal_thresholds"][c]) for c in CLASS_NAMES},
-            "presets": _preset_block(Y, probs, TRANSFORMER_PRESETS),
         }
     except Exception as e:
         print(f"\n[transformer] Evaluation failed, skipping: {e}")
@@ -191,6 +184,20 @@ def main():
     print(f"Loading test data: {TEST_CSV}")
     df = pd.read_csv(TEST_CSV).fillna({"comment_text": "missing_text"})
     df["comment_text"] = df["comment_text"].map(clean_text)
+    original_test_size = len(df)
+    seen = set()
+    for split in ("train", "val"):
+        path = os.path.join(DATA_DIR, f"{split}_split.csv")
+        print(f"Hashing normalized {split} comments to exclude split overlap: {path}")
+        for chunk in pd.read_csv(path, usecols=["comment_text"], chunksize=100_000):
+            cleaned = chunk["comment_text"].fillna("missing_text").map(clean_text)
+            seen.update(map(int, pd.util.hash_pandas_object(cleaned, index=False).to_numpy(dtype="uint64")))
+    test_hashes = pd.util.hash_pandas_object(df["comment_text"], index=False).to_numpy(dtype="uint64")
+    overlap_mask = np.fromiter((int(value) in seen for value in test_hashes), dtype=bool, count=len(test_hashes))
+    overlap_rows = int(overlap_mask.sum())
+    df = df.loc[~overlap_mask].drop_duplicates(subset=["comment_text"]).reset_index(drop=True)
+    duplicate_test_rows = original_test_size - overlap_rows - len(df)
+    print(f"  removed {overlap_rows:,} split-overlap rows and {duplicate_test_rows:,} duplicate test rows")
     X = df["comment_text"].to_numpy(dtype=object)
     Y = df[CLASS_NAMES].to_numpy().astype(int)
     print(f"  {len(df):,} test rows")
@@ -236,6 +243,10 @@ def main():
     metrics = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "test_size": int(len(df)),
+        "evaluation_protocol": "normalized comment text excluded if present in train or validation; duplicate test texts removed",
+        "original_test_size": original_test_size,
+        "excluded_split_overlap_rows": overlap_rows,
+        "excluded_duplicate_test_rows": duplicate_test_rows,
         "class_names": CLASS_NAMES,
         "multilabel": {
             "roc_auc": multi_auc,
@@ -254,7 +265,7 @@ def main():
     }
 
     # ---- Optional third model: transformer (skips gracefully if unavailable) ----
-    transformer_block = _evaluate_transformer(df["comment_text"].tolist(), Y)
+    transformer_block = None if os.environ.get("TOXGUARD_SKIP_TRANSFORMER") == "1" else _evaluate_transformer(df["comment_text"].tolist(), Y)
     if transformer_block is not None:
         metrics["transformer"] = transformer_block
 

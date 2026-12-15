@@ -5,8 +5,9 @@ Core inference logic for ToxGuard Content Flagger.
 import os
 import json
 import numpy as np
+os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 import tensorflow as tf
-from app.models import PredictionResult, MULTILABEL_PRESETS, TWO_STAGE_PRESETS, TRANSFORMER_PRESETS
+from app.models import PredictionResult, MULTILABEL_PRESETS, TWO_STAGE_PRESETS
 from app.text_cleaning import clean_text
 from app.model_loader import get_transformer, transformer_available
 
@@ -98,8 +99,13 @@ def predict_two_stage(texts: list[str], models: dict, preset_name: str) -> list[
         (preds_v1 >= V1_OPTIMAL_F1_THRESH).astype(float)
     ))
 
-    # Run Stage 2 on everything for simplicity in batch processing
-    preds_v2 = model_v2.predict([X, meta_features], batch_size=len(texts), verbose=0)
+    # Only comments passing the high-recall gate need specialist inference.
+    gate = preds_v1 >= V1_RECALL_95_THRESH
+    preds_v2 = np.zeros((len(texts), len(CLASS_NAMES) - 1), dtype=float)
+    if gate.any():
+        preds_v2[gate] = model_v2.predict(
+            [X[gate], meta_features[gate]], batch_size=int(gate.sum()), verbose=0
+        )
 
     for i in range(len(texts)):
         prob_tox = float(preds_v1[i])
@@ -151,10 +157,7 @@ def predict_transformer(texts: list[str], preset_name: str, with_explanation: bo
     max_len = bundle["max_len"]
     target_cols = bundle["target_cols"]
 
-    # Presets center on the model's own trained optimal thresholds where available,
-    # falling back to the generic TRANSFORMER_PRESETS table otherwise (see app/models.py).
-    trained_thresholds = bundle.get("thresholds") or {}
-    thresholds = {c: trained_thresholds.get(c, TRANSFORMER_PRESETS[preset_name][c]) for c in CLASS_NAMES}
+    thresholds = {c: bundle["thresholds"][c] for c in CLASS_NAMES}
 
     results = []
     for text in texts:
@@ -238,6 +241,8 @@ def predict_pipeline(
     elif model_choice == "two_stage":
         return predict_two_stage(texts, models, preset_name)
     elif model_choice == "transformer":
+        if preset_name != "balanced":
+            raise ValueError("DistilBERT uses fixed validation thresholds; select 'balanced'.")
         return predict_transformer(texts, preset_name, with_explanation=with_explanation)
     elif model_choice == "both":
         return predict_both(texts, models, preset_name)

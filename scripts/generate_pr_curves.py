@@ -1,5 +1,6 @@
 import json
 import os
+os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 import numpy as np
 import tensorflow as tf
 from sklearn.metrics import precision_recall_curve
@@ -97,7 +98,7 @@ def _generate_transformer_curves(texts, y_true_multi, multi_cols):
         target_cols = art["target_cols"]
         max_len = int(art.get("max_len", 128))
         model = _DistilBertMultiLabel(backbone, len(target_cols))
-        model.classifier.load_state_dict(torch.load(os.path.join(model_dir, "classifier_head.pt"), map_location="cpu"))
+        model.classifier.load_state_dict(torch.load(os.path.join(model_dir, "classifier_head.pt"), map_location="cpu", weights_only=True))
         model.eval()
 
         print(f"[transformer] Predicting on {len(texts):,} sample rows...")

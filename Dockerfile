@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 # Create a non-root user (Hugging Face Spaces requirement)
 RUN useradd -m -u 1000 user
@@ -6,7 +6,8 @@ USER user
 
 # Set home directory and path for the new user
 ENV HOME=/home/user \
-    PATH=/home/user/.local/bin:$PATH
+    PATH=/home/user/.local/bin:$PATH \
+    TF_USE_LEGACY_KERAS=1
 
 WORKDIR $HOME/app
 
@@ -24,4 +25,4 @@ EXPOSE 7860
 
 # Run with uvicorn
 # We set the default port to 7860 for Hugging Face, but allow it to be overridden
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --workers 1
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --workers 1 --limit-concurrency 16 --timeout-keep-alive 5

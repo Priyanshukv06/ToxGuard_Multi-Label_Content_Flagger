@@ -23,6 +23,8 @@ wheels/
 # Virtual environments
 venv/
 .venv/
+.venv*/
+.audit/
 env/
 .env
 

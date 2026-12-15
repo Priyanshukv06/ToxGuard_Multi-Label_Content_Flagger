@@ -26,6 +26,8 @@ Thumbs.db
 # Virtual environments
 venv/
 .venv/
+.venv*/
+.audit/
 env/
 
 # Misc

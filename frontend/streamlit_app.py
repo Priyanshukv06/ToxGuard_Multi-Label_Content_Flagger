@@ -8,10 +8,14 @@ import pandas as pd
 import os
 import json
 import time
+import html
+import re
 
 API_BASE = os.getenv("API_URL", "http://localhost:8000")
 REQUEST_TIMEOUT = 60
 MAX_BATCH_ROWS = 1000  # cap client-side to keep one request responsive / avoid backend OOM
+API_BATCH_ROWS = 50
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
 FILTER_LEVELS = {
     "🟢 Lenient": "lenient",
@@ -113,6 +117,10 @@ def predict(text: str, model_choice: str, preset: str, explain: bool = False):
     except httpx.HTTPStatusError as e:
         if e.response.status_code == 503:
             st.error("Models are still loading on the backend — please retry in a few seconds.")
+        elif e.response.status_code == 429:
+            st.error("The demo is busy. Please retry in a minute.")
+        elif e.response.status_code == 413:
+            st.error("The comment is too large. Please shorten it and try again.")
         elif e.response.status_code == 422:
             st.error(e.response.json().get("detail", "This model isn't available on this deployment."))
         else:
@@ -127,7 +135,7 @@ def render_explanation(explanation: list):
     """Renders word-level attention-rollout importance as a highlighted-text heatmap."""
     if not explanation:
         return
-    st.markdown("### 🔬 Why the transformer flagged this (attention rollout)")
+    st.markdown("### 🔬 Transformer attention rollout")
     st.caption(
         "Darker highlight = the [CLS] token (the one the classifier reads) attended to that "
         "word more, after rolling attention up through all 6 DistilBERT layers."
@@ -137,7 +145,7 @@ def render_explanation(explanation: list):
         weight = w["weight"]
         # Purple highlight scaling with importance; low-importance words stay unstyled.
         alpha = 0.08 + 0.55 * weight
-        token_display = w["token"].replace("##", "")
+        token_display = html.escape(w["token"].replace("##", ""))
         spans.append(
             f'<span style="background: rgba(108, 92, 231, {alpha:.2f}); '
             f'padding: 2px 4px; border-radius: 4px; margin: 0 1px;">{token_display}</span>'
@@ -149,20 +157,45 @@ def render_explanation(explanation: list):
 
 
 def predict_batch(texts: list, model_choice: str, preset: str):
-    payload = {"texts": texts, "model_choice": model_choice, "threshold_preset": preset}
-    try:
-        r = httpx.post(f"{API_BASE}/api/v1/predict/batch", json=payload, timeout=REQUEST_TIMEOUT)
-        r.raise_for_status()
-        return r.json()
-    except httpx.HTTPStatusError as e:
-        if e.response.status_code == 503:
-            st.error("Models are still loading on the backend — please retry in a few seconds.")
-        else:
-            st.error(f"Batch prediction failed (HTTP {e.response.status_code}).")
-        return None
-    except Exception:
-        st.error("Could not reach the backend. Is it running?")
-        return None
+    predictions = []
+    batches = []
+    chunk = []
+    chunk_chars = 0
+    for index, value in enumerate(texts):
+        if not value.strip() or len(value) > 4000:
+            st.error(f"Row {index + 1} must contain 1 to 4,000 non-blank characters.")
+            return None
+        if chunk and (len(chunk) >= API_BATCH_ROWS or chunk_chars + len(value) > 20_000):
+            batches.append((index - len(chunk), chunk))
+            chunk = []
+            chunk_chars = 0
+        chunk.append(value)
+        chunk_chars += len(value)
+    if chunk:
+        batches.append((len(texts) - len(chunk), chunk))
+
+    for start, batch in batches:
+        payload = {"texts": batch,
+                   "model_choice": model_choice, "threshold_preset": preset}
+        try:
+            r = httpx.post(f"{API_BASE}/api/v1/predict/batch", json=payload, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            predictions.extend(r.json()["predictions"])
+        except httpx.HTTPStatusError as e:
+            st.error(f"Batch stopped at row {start + 1} (HTTP {e.response.status_code}). "
+                     "Use shorter comments or retry a smaller file.")
+            return None
+        except Exception:
+            st.error(f"Batch stopped at row {start + 1}; the backend did not respond.")
+            return None
+    return {"predictions": predictions}
+
+
+def safe_csv_cell(value):
+    """Prevent spreadsheet formula execution when a downloaded CSV is opened."""
+    if isinstance(value, str) and re.match(r"^\s*[=+\-@]", value):
+        return "'" + value
+    return value
 
 
 # ---- Local metric files (produced by scripts/evaluate.py & fairness_eval.py) ----
@@ -188,7 +221,8 @@ def main():
     inject_css()
 
     st.markdown('<h1 class="main-header">ToxGuard Content Flagger</h1>', unsafe_allow_html=True)
-    st.markdown('<p class="sub-header">Multi-Label Toxicity Detection powered by Dual BiLSTM pipelines</p>', unsafe_allow_html=True)
+    st.markdown('<p class="sub-header">Multi-label toxicity demo with BiLSTM and DistilBERT</p>', unsafe_allow_html=True)
+    st.caption("Research demo for English comments. Predictions can be wrong, especially around identity mentions; keep a person involved in moderation decisions.")
 
     app_mode = st.radio("Navigation", ["Content Evaluation", "Model Performance"], horizontal=True, label_visibility="collapsed")
     st.markdown("---")
@@ -199,8 +233,12 @@ def main():
             model_label = st.radio("Model Selection", list(MODELS.keys()), index=2)
             model_choice = MODELS[model_label]
 
-            filter_label = st.select_slider("Threshold Preset", options=list(FILTER_LEVELS.keys()), value="⚖️ Balanced")
-            preset = FILTER_LEVELS[filter_label]
+            if model_choice == "transformer":
+                preset = "balanced"
+                st.caption("DistilBERT uses its saved per-class validation thresholds. Sensitivity presets apply to the BiLSTM models.")
+            else:
+                filter_label = st.select_slider("Threshold Preset", options=list(FILTER_LEVELS.keys()), value="⚖️ Balanced")
+                preset = FILTER_LEVELS[filter_label]
 
             explain = False
             if model_choice == "transformer":
@@ -250,7 +288,7 @@ def main():
 
                         is_toxic = result["is_toxic"]
                         badge_class = "badge-risky" if is_toxic else "badge-safe"
-                        status_text = "TOXIC CONTENT DETECTED" if is_toxic else "CONTENT SAFE"
+                        status_text = "TOXICITY FLAGGED" if is_toxic else "NO TOXICITY FLAG"
                         latency_caption = f" · {latency * 1000:.0f} ms" if latency is not None else ""
 
                         st.markdown(f"""
@@ -305,8 +343,18 @@ def main():
 
             uploaded_file = st.file_uploader("Upload CSV", type=["csv"])
             if uploaded_file is not None:
-                df = pd.read_csv(uploaded_file)
-                if "comment_text" not in df.columns:
+                df = None
+                if uploaded_file.size > MAX_UPLOAD_BYTES:
+                    st.error("CSV must be 5 MB or smaller.")
+                else:
+                    try:
+                        df = pd.read_csv(uploaded_file)
+                    except (pd.errors.ParserError, UnicodeDecodeError, ValueError):
+                        st.error("Could not read this CSV. Save it as a valid UTF-8 CSV and try again.")
+                        df = None
+                if df is None:
+                    pass
+                elif "comment_text" not in df.columns:
                     st.error("CSV must contain a `comment_text` column.")
                 else:
                     total = len(df)
@@ -331,7 +379,8 @@ def main():
                             st.markdown("### Results")
                             st.dataframe(out_df.head(50))
 
-                            csv = out_df.to_csv(index=False).encode('utf-8')
+                            export_df = out_df.apply(lambda column: column.map(safe_csv_cell))
+                            csv = export_df.to_csv(index=False).encode('utf-8')
                             st.download_button(
                                 label="Download Full Results as CSV",
                                 data=csv,
@@ -358,7 +407,7 @@ def main():
             st.info("Real metrics not found. Run `python scripts/evaluate.py` (env: toxguard-train) to generate `models/metrics.json`.")
         else:
             b = metrics[model_key]
-            st.caption(f"Held-out test set: {metrics.get('test_size', 0):,} comments · generated {metrics.get('generated_at', 'n/a')}")
+            st.caption(f"Clean held-out test set: {metrics.get('test_size', 0):,} comments · normalized train/validation overlaps and duplicate test comments excluded")
 
             st.markdown("### 📊 Threshold-free performance (ROC-AUC / PR-AUC)")
             auc_rows = [{
@@ -368,21 +417,30 @@ def main():
             } for c in CLASS_NAMES]
             st.dataframe(pd.DataFrame(auc_rows), use_container_width=True, hide_index=True)
 
-            st.markdown("### 🎚️ Per-preset performance")
-            st.caption("Real macro/micro F1 and toxic flag-rate at each threshold preset.")
-            preset_rows = []
-            for name, m in b["presets"].items():
-                preset_rows.append({
-                    "Preset": name.capitalize(),
-                    "Macro F1": f"{m['macro_f1']:.3f}",
-                    "Micro F1": f"{m['micro_f1']:.3f}",
-                    "Flagged Toxic %": f"{m['toxic_flag_rate'] * 100:.1f}%",
-                })
-            st.dataframe(pd.DataFrame(preset_rows), use_container_width=True, hide_index=True)
+            if model_key == "transformer":
+                st.markdown("### 🎚️ Saved-threshold performance")
+                optimal = b["optimal"]
+                st.caption("DistilBERT uses one set of per-class thresholds selected on validation data.")
+                c1, c2 = st.columns(2)
+                c1.metric("Macro F1", f"{optimal['macro_f1']:.3f}")
+                c2.metric("Micro F1", f"{optimal['micro_f1']:.3f}")
+            else:
+                st.markdown("### 🎚️ Per-preset performance")
+                st.caption("Held-out macro/micro F1 and toxic flag rate at each BiLSTM threshold preset.")
+                preset_rows = []
+                for name, m in b["presets"].items():
+                    preset_rows.append({
+                        "Preset": name.capitalize(),
+                        "Macro F1": f"{m['macro_f1']:.3f}",
+                        "Micro F1": f"{m['micro_f1']:.3f}",
+                        "Flagged Toxic %": f"{m['toxic_flag_rate'] * 100:.1f}%",
+                    })
+                st.dataframe(pd.DataFrame(preset_rows), use_container_width=True, hide_index=True)
 
         st.markdown("---")
         st.markdown("### 📈 Precision, Recall, and F1 Score Curves")
-        st.markdown("Explore the performance tradeoffs across all classification thresholds for each category.")
+        st.markdown("Explore the performance tradeoffs across classification thresholds for each category.")
+        st.caption("These illustrative curves use the small stratified sample, not the clean full test cohort used for the summary metrics above.")
 
         pr_curves = load_json_file("pr_curves.json")
         if not pr_curves:
@@ -409,10 +467,8 @@ def main():
         elif model_key not in fairness:
             if model_key == "transformer":
                 st.info(
-                    "Fairness analysis hasn't been run for the Transformer model yet. "
-                    "The identity-subgroup bias check requires scoring all ~400k test comments on CPU, "
-                    "which takes several hours for this model. To generate it, run:\n\n"
-                    "`python scripts/fairness_eval.py` (env: toxguard-train)"
+                    "Fairness analysis has not been run for the Transformer model yet. "
+                    "Run `python scripts/evaluate_transformer_clean.py` on the clean test cohort."
                 )
             else:
                 st.info(f"Fairness metrics for the {model_key} model were not found in `models/fairness.json`. "

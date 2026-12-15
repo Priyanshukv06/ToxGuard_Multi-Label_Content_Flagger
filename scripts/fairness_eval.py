@@ -21,6 +21,7 @@ Writes models/fairness.json (consumed by the Streamlit "Model Performance" page)
 """
 
 import os
+os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 import sys
 import json
 import time
@@ -36,8 +37,9 @@ from app.text_cleaning import clean_text        # noqa: E402
 from app.model_loader import tf_standardize      # noqa: E402
 
 MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
-TEST_CSV = os.path.join(PROJECT_ROOT, "data", "input", "test_split.csv")
-ALL_CSV = os.path.join(PROJECT_ROOT, "data", "input", "all_data.csv")
+DATA_DIR = os.environ.get("TOXGUARD_DATA_DIR", os.path.join(PROJECT_ROOT, "data", "input"))
+TEST_CSV = os.path.join(DATA_DIR, "test_split.csv")
+ALL_CSV = os.path.join(DATA_DIR, "all_data.csv")
 OUT_PATH = os.path.join(MODELS_DIR, "fairness.json")
 BATCH_SIZE = 512
 MIN_SUBGROUP_SIZE = 100          # skip subgroups with too few examples to be meaningful
@@ -150,7 +152,7 @@ def _analyze_transformer(texts, y, ident_bin):
         target_cols = art["target_cols"]
         max_len = int(art.get("max_len", 128))
         model = _DistilBertMultiLabel(backbone, len(target_cols))
-        model.classifier.load_state_dict(torch.load(os.path.join(model_dir, "classifier_head.pt"), map_location="cpu"))
+        model.classifier.load_state_dict(torch.load(os.path.join(model_dir, "classifier_head.pt"), map_location="cpu", weights_only=True))
         model.eval()
 
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -181,6 +183,17 @@ def main():
 
     print(f"Loading test split: {TEST_CSV}")
     test_df = pd.read_csv(TEST_CSV).fillna({"comment_text": "missing_text"})
+    test_df["cleaned_text"] = test_df["comment_text"].map(clean_text)
+    seen = set()
+    for split in ("train", "val"):
+        path = os.path.join(DATA_DIR, f"{split}_split.csv")
+        for chunk in pd.read_csv(path, usecols=["comment_text"], chunksize=100_000):
+            cleaned = chunk["comment_text"].fillna("missing_text").map(clean_text)
+            seen.update(map(int, pd.util.hash_pandas_object(cleaned, index=False).to_numpy(dtype="uint64")))
+    hashes = pd.util.hash_pandas_object(test_df["cleaned_text"], index=False).to_numpy(dtype="uint64")
+    mask = np.fromiter((int(value) not in seen for value in hashes), dtype=bool, count=len(hashes))
+    test_df = test_df.loc[mask].drop_duplicates(subset=["cleaned_text"]).drop(columns=["cleaned_text"])
+    print(f"  clean non-overlapping test rows: {len(test_df):,}")
 
     print(f"Loading identity columns from: {ALL_CSV} (this is large, ~3.4M rows)...")
     usecols = ["comment_text"] + IDENTITY_COLS

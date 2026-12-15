@@ -9,6 +9,7 @@ else keeps working).
 import os
 import json
 import logging
+os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 import tensorflow as tf
 
 logger = logging.getLogger(__name__)
@@ -143,11 +144,13 @@ def get_transformer():
                 return logits
 
         tokenizer = AutoTokenizer.from_pretrained(model_dir)
-        backbone = AutoModel.from_pretrained(model_dir)
+        # Transformers 5 requires eager attention to expose attention matrices
+        # for the optional word-highlighting view.
+        backbone = AutoModel.from_pretrained(model_dir, attn_implementation="eager")
         num_classes = len(artifacts["target_cols"])
         model = _DistilBertMultiLabel(backbone, num_classes)
         head_path = os.path.join(model_dir, "classifier_head.pt")
-        model.classifier.load_state_dict(torch.load(head_path, map_location="cpu"))
+        model.classifier.load_state_dict(torch.load(head_path, map_location="cpu", weights_only=True))
         model.eval()
 
         _transformer_bundle = {

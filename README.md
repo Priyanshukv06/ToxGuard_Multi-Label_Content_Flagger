@@ -13,7 +13,7 @@ app_port: 7860
 [![API Backend](https://img.shields.io/badge/API_Backend-Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://gencoder-toxguard-api.hf.space)
 [![GitHub](https://img.shields.io/badge/GitHub-Source_Code-181717?logo=github&style=for-the-badge)](https://github.com/Priyanshukv06/ToxGuard_Multi-Label_Content_Flagger.git)
 
-A production-ready content moderation system that detects overall toxicity and categorizes it into 5 specific sublabels using dual BiLSTM model pipelines, plus an optional fine-tuned DistilBERT transformer with attention-rollout explainability.
+A portfolio content-moderation demo that detects overall toxicity and five overlapping sublabels using two BiLSTM pipelines and an optional fine-tuned DistilBERT model. Predictions are decision support, not automatic moderation decisions.
 
 ---
 
@@ -32,9 +32,9 @@ A production-ready content moderation system that detects overall toxicity and c
   - *Two-Stage BiLSTM*: High-recall toxicity filter followed by a specialist sublabel classifier.
   - *Transformer (DistilBERT)*: Fine-tuned transformer baseline with per-word explainability.
   - *Both (OR Ensemble)*: Runs the two BiLSTM models and flags the content if *either* detects toxicity.
-- **Explainability**: Attention-rollout word highlighting shows which words drove the transformer's decision.
-- **Configurable Risk Thresholds**: 5 adjustable presets (Lenient to Aggressive) for fine-tuning the balance between precision and recall.
-- **Batch Processing**: Upload a CSV to analyze thousands of comments at once.
+- **Model inspection**: Attention-rollout word highlighting shows where attention flowed. It is not a causal explanation of a prediction.
+- **Configurable BiLSTM Thresholds**: 5 presets (Lenient to Aggressive) change the precision/recall trade-off. DistilBERT uses fixed validation-selected thresholds.
+- **Batch Processing**: Upload a CSV to analyze up to 1,000 comments in bounded API requests.
 - **Detailed Insights**: View raw probabilities, confidence levels, side-by-side model comparisons, real held-out metrics, and per-identity fairness/bias analysis.
 
 ## 🧠 Model Architecture
@@ -45,15 +45,15 @@ This system compares three model families trained on the same data/splits:
    - A standard approach with a shared BiLSTM encoder and 6 independent sigmoid outputs.
 2. **Two-Stage BiLSTM**
    - **Stage 1 (Filter)**: A binary classifier trained solely on overall toxicity.
-   - **Stage 2 (Specialist)**: A 5-class sublabel classifier that takes the raw text *plus* the probability and discrete prediction from Stage 1 as meta-features. Stage 2 only evaluates if Stage 1 passes a strict 95% validation recall threshold.
+   - **Stage 2 (Specialist)**: A 5-label sublabel classifier takes the raw text *plus* the probability and discrete prediction from Stage 1 as meta-features. Serving runs Stage 2 only for comments above the Stage-1 threshold selected for 95% validation recall.
 3. **Transformer (DistilBERT)** — *optional, lazy-loaded*
    - Fine-tuned `distilbert-base-uncased` with a linear classification head on top of the `[CLS]` token.
-   - Explainability via **attention rollout** (Abnar & Zuidema, 2020): attention matrices are averaged across heads and multiplied across all 6 layers (with residual-connection correction) to get a faithful per-token importance score, then merged from WordPiece subwords back into whole words.
+   - Model inspection via **attention rollout** (Abnar & Zuidema, 2020): attention matrices are averaged across heads and multiplied across all 6 layers (with residual-connection correction), then WordPiece subwords are merged for display. Attention scores do not establish that a word caused the output.
    - Not required for the API to run — if the model isn't present or `torch`/`transformers` aren't installed, `model_choice="transformer"` simply returns a clear error instead of breaking anything else.
 
 ## 🛠️ Tech Stack
 
-- **Backend API**: FastAPI, Uvicorn, TensorFlow 2.10 (CPU-only), PyTorch (CPU-only, optional transformer)
+- **Backend API**: FastAPI, Uvicorn, TensorFlow 2.22 with legacy TF-Keras for saved-model compatibility, PyTorch (CPU-only in deployment)
 - **Frontend UI**: Streamlit (with custom dark theme CSS)
 - **Data Processing**: Pandas, NumPy
 - **Deployment**: Docker, Hugging Face Spaces (16GB RAM Tier), Streamlit Community Cloud
@@ -104,13 +104,56 @@ The `data_sample/test_sample.json` file holds a stratified draw from the test sp
 (5,000 non-toxic plus up to 5,000 toxic, sampled to cover each subtype) that powers the
 "Randomize Comment" feature. Regenerate it with `python scripts/prepare_sample_data.py`.
 
+## Evaluation and limits
+
+The prepared CSVs are derived from the English [Jigsaw Unintended Bias in
+Toxicity Classification dataset](https://huggingface.co/datasets/google/jigsaw_unintended_bias),
+released under CC0. The six annotation scores were binarized at 0.5, and
+iterative stratification created this project's train, validation, and test
+splits. These are project-created splits, not the Kaggle competition split.
+
+The prepared data contains 1,279,689 training rows, 319,923 validation rows, and
+399,904 test rows. DistilBERT training sampled 150,000 rows from the training split.
+On the original test split, saved optimal-threshold macro F1 was 0.524
+(single BiLSTM), 0.523 (two-stage BiLSTM), and 0.539 (DistilBERT).
+Balanced-preset results differ.
+
+An audit after applying the same text cleaning as inference found 6,705 test
+rows overlapping the train or validation splits, plus 568 remaining duplicate
+test rows. This overlap may inflate the original saved test metrics. A clean
+test evaluation excludes these rows. On the remaining 392,631 comments,
+balanced-preset macro F1 is 0.525 (single BiLSTM) and 0.521 (two-stage BiLSTM).
+Validation-selected threshold macro F1 is 0.522 (single BiLSTM), 0.521
+(two-stage BiLSTM), and 0.538 (DistilBERT).
+The clean BiLSTM fairness evaluation found 178,686 test comments with identity
+annotations. Mean BPSN AUC is 0.920 (single BiLSTM) and 0.918 (two-stage);
+the lowest BPSN groups include Black, White, and gay/lesbian mentions, showing
+false-positive risk for identity language. These subgroup checks are diagnostic,
+not proof of fairness. DistilBERT's mean BPSN AUC is 0.939; its lowest groups
+include heterosexual, gay/lesbian, and Black mentions. Python preprocessing
+strips non-ASCII characters, so
+this demo should not be used as a multilingual moderation system.
+
+The public API limits prediction requests to 4,000 characters per text, 50
+texts and 20,000 characters per batch, and a 128 KiB request body. It also
+applies a global in-process request quota and concurrency limit. These bounds
+protect the CPU demo; they do not make it a production moderation service.
+The Streamlit server and UI cap CSV uploads at 5 MiB and CSV downloads escape
+spreadsheet formula prefixes.
+
 ## 📈 Model Metrics
 
-The dashboard's performance numbers are computed from the held-out test set, not hard-coded:
+The dashboard's summary metrics are computed from the clean held-out test set.
+The illustrative PR curves use a separate stratified sample and are labeled as such:
+The commands below need the local prepared CSVs in `data/input` (not committed to
+the public repository). Set `TOXGUARD_DATA_DIR` for the BiLSTM scripts if they
+live elsewhere, and pass that directory to the transformer script.
 
 ```bash
-python scripts/evaluate.py        # -> models/metrics.json  (ROC-AUC, PR-AUC, per-preset F1 for all 3 models)
-python scripts/fairness_eval.py   # -> models/fairness.json (per-identity Subgroup/BPSN/BNSP AUC)
+python scripts/evaluate.py                 # -> models/metrics.json (clean BiLSTM metrics)
+python scripts/evaluate_transformer_clean.py --data-dir data/input --out .audit/transformer_full.json
+python scripts/fairness_eval.py            # -> models/fairness.json (clean BiLSTM subgroup AUC)
+python scripts/merge_clean_eval.py --transformer .audit/transformer_full.json
 ```
 
 ## 🤖 Training the Transformer

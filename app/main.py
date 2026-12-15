@@ -6,13 +6,13 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
 from app.model_loader import load_all_models, models_ready
 from app.routers import predict, data
 from app.routers.data import load_sample_data
 from app.keep_alive import keep_alive_loop
 from app.models import HealthResponse
+from app.security import PublicInferenceGuard
 
 # Configure logging
 logging.basicConfig(
@@ -59,19 +59,14 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ToxGuard Content Flagger API",
-    description="Multi-Label Content Moderation API powered by Dual BiLSTM pipelines.",
+    description="Multi-label toxicity demo with two BiLSTM pipelines and DistilBERT.",
     version="1.0.0",
     lifespan=lifespan,
 )
 
-# CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# The Streamlit frontend calls the API from its server, so cross-origin browser
+# access is unnecessary. Guard the public CPU inference endpoints instead.
+app.add_middleware(PublicInferenceGuard)
 
 # Mount routers
 app.include_router(predict.router)

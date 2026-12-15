@@ -1,7 +1,7 @@
-tensorflow==2.10.1
-numpy>=1.23.0,<2.0.0
-protobuf<3.21.0
-fastapi==0.141.1
+tensorflow==2.22.0
+tf-keras==2.22.0
+numpy>=1.26.0,<3.0.0
+fastapi==0.163.2
 uvicorn[standard]==0.53.0
 httpx==0.28.1
 pydantic==2.13.5
@@ -16,5 +16,5 @@ pydantic==2.13.5
 # spec) for pip to honor it when installing via `pip install -r requirements.txt`
 # inside Docker; the "+cpu" local-version suffix does not exist on PyPI itself,
 # only on PyTorch's own index, which is why this failed in the HF build before.
-torch==2.5.1
-transformers==4.46.3
+torch==2.15.0
+transformers==5.10.4

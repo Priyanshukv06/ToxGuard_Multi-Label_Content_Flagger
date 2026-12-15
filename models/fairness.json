@@ -1,378 +1,564 @@
 {
-  "generated_at": "2026-09-21 17:29:36",
-  "test_size": 399904,
-  "rows_with_identity": 180294,
+  "generated_at": "2026-12-15 11:07:36",
+  "test_size": 392631,
+  "rows_with_identity": 178686,
   "min_subgroup_size": 100,
   "identity_threshold": 0.5,
   "multilabel": {
-    "overall_toxicity_auc": 0.9648490010775073,
+    "overall_toxicity_auc": 0.9645502930074544,
     "n_subgroups": 19,
-    "mean_subgroup_auc": 0.937406954657046,
-    "mean_bpsn_auc": 0.9196951697278402,
-    "mean_bnsp_auc": 0.9747846690249801,
+    "mean_subgroup_auc": 0.9373115329500176,
+    "mean_bpsn_auc": 0.9196161091124125,
+    "mean_bnsp_auc": 0.9745000765068742,
     "worst_bpsn": [
       {
         "group": "black",
-        "bpsn_auc": 0.8714718167974898
+        "bpsn_auc": 0.8711691216609085
       },
       {
         "group": "white",
-        "bpsn_auc": 0.8802147807150584
+        "bpsn_auc": 0.8801899304543979
       },
       {
         "group": "homosexual_gay_or_lesbian",
-        "bpsn_auc": 0.8808261021573478
+        "bpsn_auc": 0.8805962737882506
       },
       {
         "group": "heterosexual",
-        "bpsn_auc": 0.88594248796328
+        "bpsn_auc": 0.885295438920451
       },
       {
         "group": "bisexual",
-        "bpsn_auc": 0.903160350994858
+        "bpsn_auc": 0.9025281306422492
       }
     ],
     "worst_bnsp": [
       {
-        "group": "buddhist",
-        "bnsp_auc": 0.9619917561937954
+        "group": "latino",
+        "bnsp_auc": 0.9614803364674334
       },
       {
-        "group": "latino",
-        "bnsp_auc": 0.9632613125228633
+        "group": "buddhist",
+        "bnsp_auc": 0.962008482812355
       },
       {
         "group": "other_race_or_ethnicity",
-        "bnsp_auc": 0.9693355147226785
+        "bnsp_auc": 0.9683489441377625
       },
       {
         "group": "female",
-        "bnsp_auc": 0.9697259863778345
+        "bnsp_auc": 0.9694721105139296
       },
       {
-        "group": "christian",
-        "bnsp_auc": 0.9709879821580565
+        "group": "homosexual_gay_or_lesbian",
+        "bnsp_auc": 0.970997883330578
       }
     ],
     "subgroups": {
       "male": {
-        "n": 20110,
-        "subgroup_pos_rate": 0.05693684733963202,
-        "subgroup_auc": 0.9522716288451377,
-        "bpsn_auc": 0.940108897083888,
-        "bnsp_auc": 0.9737460816743528
+        "n": 19904,
+        "subgroup_pos_rate": 0.05627009646302251,
+        "subgroup_auc": 0.9523292049464589,
+        "bpsn_auc": 0.9398907349186217,
+        "bnsp_auc": 0.9736270223250096
       },
       "female": {
-        "n": 24128,
-        "subgroup_pos_rate": 0.04745523872679045,
-        "subgroup_auc": 0.9520962047703002,
-        "bpsn_auc": 0.946248689079291,
-        "bnsp_auc": 0.9697259863778345
+        "n": 23897,
+        "subgroup_pos_rate": 0.04690965393145583,
+        "subgroup_auc": 0.9519875257207692,
+        "bpsn_auc": 0.9460824771329746,
+        "bnsp_auc": 0.9694721105139296
       },
       "transgender": {
-        "n": 1095,
-        "subgroup_pos_rate": 0.0593607305936073,
-        "subgroup_auc": 0.9318073188946976,
-        "bpsn_auc": 0.9174124208887493,
-        "bnsp_auc": 0.9746116193641253
+        "n": 1076,
+        "subgroup_pos_rate": 0.05762081784386617,
+        "subgroup_auc": 0.9321117261563912,
+        "bpsn_auc": 0.9176816080047296,
+        "bnsp_auc": 0.9743910713878361
       },
       "heterosexual": {
-        "n": 593,
-        "subgroup_pos_rate": 0.05396290050590219,
-        "subgroup_auc": 0.9208444741532977,
-        "bpsn_auc": 0.88594248796328,
-        "bnsp_auc": 0.9810069150514308
+        "n": 588,
+        "subgroup_pos_rate": 0.04931972789115646,
+        "subgroup_auc": 0.9202393436555425,
+        "bpsn_auc": 0.885295438920451,
+        "bnsp_auc": 0.9806786718813423
       },
       "homosexual_gay_or_lesbian": {
-        "n": 4565,
-        "subgroup_pos_rate": 0.09156626506024096,
-        "subgroup_auc": 0.8854942697955402,
-        "bpsn_auc": 0.8808261021573478,
-        "bnsp_auc": 0.9715456820345642
+        "n": 4511,
+        "subgroup_pos_rate": 0.09022389714032365,
+        "subgroup_auc": 0.8839317786686209,
+        "bpsn_auc": 0.8805962737882506,
+        "bnsp_auc": 0.970997883330578
       },
       "bisexual": {
         "n": 118,
         "subgroup_pos_rate": 0.05084745762711865,
         "subgroup_auc": 0.9657738095238095,
-        "bpsn_auc": 0.903160350994858,
-        "bnsp_auc": 0.9902678548773548
+        "bpsn_auc": 0.9025281306422492,
+        "bnsp_auc": 0.9903069735018548
       },
       "christian": {
-        "n": 19273,
-        "subgroup_pos_rate": 0.02168837233435376,
-        "subgroup_auc": 0.966162060245718,
-        "bpsn_auc": 0.9589146783886743,
-        "bnsp_auc": 0.9709879821580565
+        "n": 19138,
+        "subgroup_pos_rate": 0.021580102414045354,
+        "subgroup_auc": 0.9665751591306567,
+        "bpsn_auc": 0.9588902580682898,
+        "bnsp_auc": 0.9710454178264512
       },
       "jewish": {
-        "n": 3488,
-        "subgroup_pos_rate": 0.05246559633027523,
-        "subgroup_auc": 0.9357307606458174,
-        "bpsn_auc": 0.9264510210074273,
-        "bnsp_auc": 0.9709937793936907
+        "n": 3430,
+        "subgroup_pos_rate": 0.05276967930029155,
+        "subgroup_auc": 0.9365771703660625,
+        "bpsn_auc": 0.926361620707143,
+        "bnsp_auc": 0.9710791071541998
       },
       "muslim": {
-        "n": 9070,
-        "subgroup_pos_rate": 0.06846747519294377,
-        "subgroup_auc": 0.9167730642641488,
-        "bpsn_auc": 0.9039711872451163,
-        "bnsp_auc": 0.9748124939073043
+        "n": 8863,
+        "subgroup_pos_rate": 0.0683741396818233,
+        "subgroup_auc": 0.9167368141682765,
+        "bpsn_auc": 0.9037889686572667,
+        "bnsp_auc": 0.9746107402545593
       },
       "hindu": {
-        "n": 274,
-        "subgroup_pos_rate": 0.0364963503649635,
-        "subgroup_auc": 0.9541666666666666,
-        "bpsn_auc": 0.9409021663451013,
-        "bnsp_auc": 0.9734747772543815
+        "n": 271,
+        "subgroup_pos_rate": 0.03690036900369004,
+        "subgroup_auc": 0.9547892720306513,
+        "bpsn_auc": 0.9416258593262378,
+        "bnsp_auc": 0.9734840098741379
       },
       "buddhist": {
-        "n": 278,
-        "subgroup_pos_rate": 0.039568345323741004,
-        "subgroup_auc": 0.9312223357167178,
-        "bpsn_auc": 0.9399387875814178,
-        "bnsp_auc": 0.9619917561937954
+        "n": 269,
+        "subgroup_pos_rate": 0.040892193308550186,
+        "subgroup_auc": 0.9355179704016913,
+        "bpsn_auc": 0.9426270098207213,
+        "bnsp_auc": 0.962008482812355
       },
       "atheist": {
-        "n": 713,
-        "subgroup_pos_rate": 0.04207573632538569,
-        "subgroup_auc": 0.9543191800878478,
-        "bpsn_auc": 0.9445730513892439,
-        "bnsp_auc": 0.9733660980490926
+        "n": 709,
+        "subgroup_pos_rate": 0.04231311706629055,
+        "subgroup_auc": 0.9540500736377024,
+        "bpsn_auc": 0.9438582373483433,
+        "bnsp_auc": 0.9734183913778295
       },
       "other_religion": {
-        "n": 148,
-        "subgroup_pos_rate": 0.05405405405405406,
-        "subgroup_auc": 0.9776785714285714,
-        "bpsn_auc": 0.9270512126848987,
-        "bnsp_auc": 0.9889103146206716
+        "n": 145,
+        "subgroup_pos_rate": 0.05517241379310345,
+        "subgroup_auc": 0.9771897810218978,
+        "bpsn_auc": 0.925782987574719,
+        "bnsp_auc": 0.9889400147175992
       },
       "black": {
-        "n": 6112,
-        "subgroup_pos_rate": 0.11829188481675393,
-        "subgroup_auc": 0.9039054762185251,
-        "bpsn_auc": 0.8714718167974898,
-        "bnsp_auc": 0.9785242241319071
+        "n": 6027,
+        "subgroup_pos_rate": 0.11614401858304298,
+        "subgroup_auc": 0.9039530424521977,
+        "bpsn_auc": 0.8711691216609085,
+        "bnsp_auc": 0.9783382705673758
       },
       "white": {
-        "n": 10464,
-        "subgroup_pos_rate": 0.1033065749235474,
-        "subgroup_auc": 0.9144223078267691,
-        "bpsn_auc": 0.8802147807150584,
-        "bnsp_auc": 0.980374404072106
+        "n": 10250,
+        "subgroup_pos_rate": 0.10224390243902438,
+        "subgroup_auc": 0.9137455183157992,
+        "bpsn_auc": 0.8801899304543979,
+        "bnsp_auc": 0.9800319469267373
       },
       "asian": {
-        "n": 2205,
-        "subgroup_pos_rate": 0.045351473922902494,
-        "subgroup_auc": 0.9663990498812352,
-        "bpsn_auc": 0.953249957349641,
-        "bnsp_auc": 0.975611150138174
+        "n": 2174,
+        "subgroup_pos_rate": 0.04415823367065318,
+        "subgroup_auc": 0.9664892123837023,
+        "bpsn_auc": 0.9533500503577201,
+        "bnsp_auc": 0.975382975784193
       },
       "latino": {
-        "n": 950,
-        "subgroup_pos_rate": 0.05789473684210526,
-        "subgroup_auc": 0.9146368715083798,
-        "bpsn_auc": 0.913621471034953,
-        "bnsp_auc": 0.9632613125228633
+        "n": 941,
+        "subgroup_pos_rate": 0.05419766206163656,
+        "subgroup_auc": 0.912293456708526,
+        "bpsn_auc": 0.9133761412905659,
+        "bnsp_auc": 0.9614803364674334
       },
       "other_race_or_ethnicity": {
-        "n": 232,
-        "subgroup_pos_rate": 0.06896551724137931,
-        "subgroup_auc": 0.9065393518518519,
-        "bpsn_auc": 0.9031608745564601,
-        "bnsp_auc": 0.9693355147226785
+        "n": 229,
+        "subgroup_pos_rate": 0.06550218340611354,
+        "subgroup_auc": 0.9049844236760124,
+        "bpsn_auc": 0.9029081163162131,
+        "bnsp_auc": 0.9683489441377625
       },
       "psychiatric_or_mental_illness": {
-        "n": 2219,
-        "subgroup_pos_rate": 0.08742676881478144,
-        "subgroup_auc": 0.9604887361588392,
-        "bpsn_auc": 0.9369882715660689,
-        "bnsp_auc": 0.9783607649302367
+        "n": 2188,
+        "subgroup_pos_rate": 0.08638025594149909,
+        "subgroup_auc": 0.9596438430855639,
+        "bpsn_auc": 0.9367031081460363,
+        "bnsp_auc": 0.977859082789424
       }
     }
   },
   "two_stage": {
-    "overall_toxicity_auc": 0.9643288248651869,
+    "overall_toxicity_auc": 0.9640598948339012,
     "n_subgroups": 19,
-    "mean_subgroup_auc": 0.935525118907725,
-    "mean_bpsn_auc": 0.9178033238174961,
-    "mean_bnsp_auc": 0.9733346066265605,
+    "mean_subgroup_auc": 0.935416264167063,
+    "mean_bpsn_auc": 0.9177525530303827,
+    "mean_bnsp_auc": 0.9730506571163509,
     "worst_bpsn": [
       {
         "group": "black",
-        "bpsn_auc": 0.8637677987565633
+        "bpsn_auc": 0.8632807657975847
       },
       {
         "group": "white",
-        "bpsn_auc": 0.8672634780533837
+        "bpsn_auc": 0.8672479345172394
       },
       {
         "group": "homosexual_gay_or_lesbian",
-        "bpsn_auc": 0.871442349878872
+        "bpsn_auc": 0.8709782547445972
       },
       {
         "group": "heterosexual",
-        "bpsn_auc": 0.8840921710006006
+        "bpsn_auc": 0.8832664736402189
       },
       {
         "group": "muslim",
-        "bpsn_auc": 0.8957450104280684
+        "bpsn_auc": 0.8957978173175175
       }
     ],
     "worst_bnsp": [
       {
         "group": "buddhist",
-        "bnsp_auc": 0.9466565755740339
+        "bnsp_auc": 0.946657002597072
       },
       {
         "group": "other_race_or_ethnicity",
-        "bnsp_auc": 0.9606488216962352
+        "bnsp_auc": 0.959377781467185
       },
       {
         "group": "jewish",
-        "bnsp_auc": 0.9626216938075925
+        "bnsp_auc": 0.9626800174397917
       },
       {
         "group": "hindu",
-        "bnsp_auc": 0.9654910194623644
+        "bnsp_auc": 0.9655332255886292
       },
       {
         "group": "female",
-        "bnsp_auc": 0.9661192537917743
+        "bnsp_auc": 0.965855674172067
       }
     ],
     "subgroups": {
       "male": {
-        "n": 20110,
-        "subgroup_pos_rate": 0.05693684733963202,
-        "subgroup_auc": 0.9489125336606044,
-        "bpsn_auc": 0.9424952644317636,
-        "bnsp_auc": 0.9701140620618312
+        "n": 19904,
+        "subgroup_pos_rate": 0.05627009646302251,
+        "subgroup_auc": 0.9488854733892067,
+        "bpsn_auc": 0.9423119561023134,
+        "bnsp_auc": 0.9699536870644122
       },
       "female": {
-        "n": 24128,
-        "subgroup_pos_rate": 0.04745523872679045,
-        "subgroup_auc": 0.9508262894902193,
-        "bpsn_auc": 0.9499913443056897,
-        "bnsp_auc": 0.9661192537917743
+        "n": 23897,
+        "subgroup_pos_rate": 0.04690965393145583,
+        "subgroup_auc": 0.9507631160647058,
+        "bpsn_auc": 0.9498992530637369,
+        "bnsp_auc": 0.965855674172067
       },
       "transgender": {
-        "n": 1095,
-        "subgroup_pos_rate": 0.0593607305936073,
-        "subgroup_auc": 0.9297162061239732,
-        "bpsn_auc": 0.9102188187737783,
-        "bnsp_auc": 0.9757078190180409
+        "n": 1076,
+        "subgroup_pos_rate": 0.05762081784386617,
+        "subgroup_auc": 0.9280078895463512,
+        "bpsn_auc": 0.9104662311616694,
+        "bnsp_auc": 0.9748574600492287
       },
       "heterosexual": {
-        "n": 593,
-        "subgroup_pos_rate": 0.05396290050590219,
-        "subgroup_auc": 0.9148841354723708,
-        "bpsn_auc": 0.8840921710006006,
-        "bnsp_auc": 0.9771621954505739
+        "n": 588,
+        "subgroup_pos_rate": 0.04931972789115646,
+        "subgroup_auc": 0.9172783912158411,
+        "bpsn_auc": 0.8832664736402189,
+        "bnsp_auc": 0.9774873095234684
       },
       "homosexual_gay_or_lesbian": {
-        "n": 4565,
-        "subgroup_pos_rate": 0.09156626506024096,
-        "subgroup_auc": 0.9034532947666094,
-        "bpsn_auc": 0.871442349878872,
-        "bnsp_auc": 0.9787871830502425
+        "n": 4511,
+        "subgroup_pos_rate": 0.09022389714032365,
+        "subgroup_auc": 0.901686974055395,
+        "bpsn_auc": 0.8709782547445972,
+        "bnsp_auc": 0.9783654372009779
       },
       "bisexual": {
         "n": 118,
         "subgroup_pos_rate": 0.05084745762711865,
         "subgroup_auc": 0.9702380952380952,
-        "bpsn_auc": 0.896998379163872,
-        "bnsp_auc": 0.9951713082279422
+        "bpsn_auc": 0.8963043843730425,
+        "bnsp_auc": 0.9952032796952672
       },
       "christian": {
-        "n": 19273,
-        "subgroup_pos_rate": 0.02168837233435376,
-        "subgroup_auc": 0.9690416918842996,
-        "bpsn_auc": 0.9589721896273632,
-        "bnsp_auc": 0.9726595353314564
+        "n": 19138,
+        "subgroup_pos_rate": 0.021580102414045354,
+        "subgroup_auc": 0.9694796290130182,
+        "bpsn_auc": 0.9589202613732507,
+        "bnsp_auc": 0.9728466997486327
       },
       "jewish": {
-        "n": 3488,
-        "subgroup_pos_rate": 0.05246559633027523,
-        "subgroup_auc": 0.926895000950704,
-        "bpsn_auc": 0.9335796770900308,
-        "bnsp_auc": 0.9626216938075925
+        "n": 3430,
+        "subgroup_pos_rate": 0.05276967930029155,
+        "subgroup_auc": 0.9278894143374333,
+        "bpsn_auc": 0.9336916889892338,
+        "bnsp_auc": 0.9626800174397917
       },
       "muslim": {
-        "n": 9070,
-        "subgroup_pos_rate": 0.06846747519294377,
-        "subgroup_auc": 0.9140837256178923,
-        "bpsn_auc": 0.8957450104280684,
-        "bnsp_auc": 0.9764789972360847
+        "n": 8863,
+        "subgroup_pos_rate": 0.0683741396818233,
+        "subgroup_auc": 0.9142969401699769,
+        "bpsn_auc": 0.8957978173175175,
+        "bnsp_auc": 0.9762707637078318
       },
       "hindu": {
-        "n": 274,
-        "subgroup_pos_rate": 0.0364963503649635,
-        "subgroup_auc": 0.9291666666666667,
-        "bpsn_auc": 0.9301324536291354,
-        "bnsp_auc": 0.9654910194623644
+        "n": 271,
+        "subgroup_pos_rate": 0.03690036900369004,
+        "subgroup_auc": 0.9306513409961685,
+        "bpsn_auc": 0.9308045631081874,
+        "bnsp_auc": 0.9655332255886292
       },
       "buddhist": {
-        "n": 278,
-        "subgroup_pos_rate": 0.039568345323741004,
-        "subgroup_auc": 0.8951310861423221,
-        "bpsn_auc": 0.9293041117604404,
-        "bnsp_auc": 0.9466565755740339
+        "n": 269,
+        "subgroup_pos_rate": 0.040892193308550186,
+        "subgroup_auc": 0.8999295278365046,
+        "bpsn_auc": 0.932991581631824,
+        "bnsp_auc": 0.946657002597072
       },
       "atheist": {
-        "n": 713,
-        "subgroup_pos_rate": 0.04207573632538569,
-        "subgroup_auc": 0.9471449487554905,
-        "bpsn_auc": 0.9432588391401823,
-        "bnsp_auc": 0.9676296861031316
+        "n": 709,
+        "subgroup_pos_rate": 0.04231311706629055,
+        "subgroup_auc": 0.9468335787923416,
+        "bpsn_auc": 0.9424695469893699,
+        "bnsp_auc": 0.96770551076386
       },
       "other_religion": {
-        "n": 148,
-        "subgroup_pos_rate": 0.05405405405405406,
-        "subgroup_auc": 0.9910714285714286,
-        "bpsn_auc": 0.9259865361569694,
-        "bnsp_auc": 0.9922177467591786
+        "n": 145,
+        "subgroup_pos_rate": 0.05517241379310345,
+        "subgroup_auc": 0.9908759124087592,
+        "bpsn_auc": 0.9251432953048282,
+        "bnsp_auc": 0.9922542409923867
       },
       "black": {
-        "n": 6112,
-        "subgroup_pos_rate": 0.11829188481675393,
-        "subgroup_auc": 0.9110509420988966,
-        "bpsn_auc": 0.8637677987565633,
-        "bnsp_auc": 0.9817720496005349
+        "n": 6027,
+        "subgroup_pos_rate": 0.11614401858304298,
+        "subgroup_auc": 0.9107889726192712,
+        "bpsn_auc": 0.8632807657975847,
+        "bnsp_auc": 0.9816224908519495
       },
       "white": {
-        "n": 10464,
-        "subgroup_pos_rate": 0.1033065749235474,
-        "subgroup_auc": 0.9186746889955786,
-        "bpsn_auc": 0.8672634780533837,
-        "bnsp_auc": 0.9845903716857383
+        "n": 10250,
+        "subgroup_pos_rate": 0.10224390243902438,
+        "subgroup_auc": 0.9180339156273692,
+        "bpsn_auc": 0.8672479345172394,
+        "bnsp_auc": 0.9843272304401158
       },
       "asian": {
-        "n": 2205,
-        "subgroup_pos_rate": 0.045351473922902494,
-        "subgroup_auc": 0.9652446555819477,
-        "bpsn_auc": 0.9589354664279042,
-        "bnsp_auc": 0.9706392222893426
+        "n": 2174,
+        "subgroup_pos_rate": 0.04415823367065318,
+        "subgroup_auc": 0.9647096567212063,
+        "bpsn_auc": 0.9589820094003153,
+        "bnsp_auc": 0.969891316163743
       },
       "latino": {
-        "n": 950,
-        "subgroup_pos_rate": 0.05789473684210526,
-        "subgroup_auc": 0.9223971559167089,
-        "bpsn_auc": 0.9169031320536176,
-        "bnsp_auc": 0.9705575340494548
+        "n": 941,
+        "subgroup_pos_rate": 0.05419766206163656,
+        "subgroup_auc": 0.9193875302930161,
+        "bpsn_auc": 0.9164451231833768,
+        "bnsp_auc": 0.9691278350444855
       },
       "other_race_or_ethnicity": {
-        "n": 232,
-        "subgroup_pos_rate": 0.06896551724137931,
-        "subgroup_auc": 0.8990162037037037,
-        "bpsn_auc": 0.917508233029523,
-        "bnsp_auc": 0.9606488216962352
+        "n": 229,
+        "subgroup_pos_rate": 0.06550218340611354,
+        "subgroup_auc": 0.8956386292834891,
+        "bpsn_auc": 0.9167919272976949,
+        "bnsp_auc": 0.959377781467185
       },
       "psychiatric_or_mental_illness": {
-        "n": 2219,
-        "subgroup_pos_rate": 0.08742676881478144,
-        "subgroup_auc": 0.9680285096092656,
-        "bpsn_auc": 0.9416678988246688,
-        "bnsp_auc": 0.9783324507090966
+        "n": 2188,
+        "subgroup_pos_rate": 0.08638025594149909,
+        "subgroup_auc": 0.9675340315660476,
+        "bpsn_auc": 0.9415054395812703,
+        "bnsp_auc": 0.9779455226995618
+      }
+    }
+  },
+  "transformer": {
+    "overall_toxicity_auc": 0.9695582411556295,
+    "n_subgroups": 19,
+    "mean_subgroup_auc": 0.9462556658329613,
+    "mean_bpsn_auc": 0.9389094375099046,
+    "mean_bnsp_auc": 0.9745607361916864,
+    "worst_bpsn": [
+      {
+        "group": "heterosexual",
+        "bpsn_auc": 0.9020453980981451
+      },
+      {
+        "group": "homosexual_gay_or_lesbian",
+        "bpsn_auc": 0.9077540615561623
+      },
+      {
+        "group": "black",
+        "bpsn_auc": 0.9080248323213083
+      },
+      {
+        "group": "white",
+        "bpsn_auc": 0.9134257532359387
+      },
+      {
+        "group": "bisexual",
+        "bpsn_auc": 0.9179180849054864
+      }
+    ],
+    "worst_bnsp": [
+      {
+        "group": "buddhist",
+        "bnsp_auc": 0.9295796758679109
+      },
+      {
+        "group": "jewish",
+        "bnsp_auc": 0.964487291399309
+      },
+      {
+        "group": "asian",
+        "bnsp_auc": 0.9684787554248915
+      },
+      {
+        "group": "latino",
+        "bnsp_auc": 0.9726319476640037
+      },
+      {
+        "group": "christian",
+        "bnsp_auc": 0.9729722089848725
+      }
+    ],
+    "subgroups": {
+      "male": {
+        "n": 19904,
+        "subgroup_pos_rate": 0.05627009646302251,
+        "subgroup_auc": 0.9601911866482115,
+        "bpsn_auc": 0.9520934662828727,
+        "bnsp_auc": 0.975778842547739
+      },
+      "female": {
+        "n": 23897,
+        "subgroup_pos_rate": 0.04690965393145583,
+        "subgroup_auc": 0.9608544739489775,
+        "bpsn_auc": 0.9527534221436771,
+        "bnsp_auc": 0.9758047202225644
+      },
+      "transgender": {
+        "n": 1076,
+        "subgroup_pos_rate": 0.05762081784386617,
+        "subgroup_auc": 0.9527263472672902,
+        "bpsn_auc": 0.925921227492113,
+        "bnsp_auc": 0.9815922071450904
+      },
+      "heterosexual": {
+        "n": 588,
+        "subgroup_pos_rate": 0.04931972789115646,
+        "subgroup_auc": 0.9309111097402998,
+        "bpsn_auc": 0.9020453980981451,
+        "bnsp_auc": 0.9824455968941163
+      },
+      "homosexual_gay_or_lesbian": {
+        "n": 4511,
+        "subgroup_pos_rate": 0.09022389714032365,
+        "subgroup_auc": 0.9050692438850334,
+        "bpsn_auc": 0.9077540615561623,
+        "bnsp_auc": 0.9736006613127213
+      },
+      "bisexual": {
+        "n": 118,
+        "subgroup_pos_rate": 0.05084745762711865,
+        "subgroup_auc": 0.9270833333333333,
+        "bpsn_auc": 0.9179180849054864,
+        "bnsp_auc": 0.9784995910523924
+      },
+      "christian": {
+        "n": 19138,
+        "subgroup_pos_rate": 0.021580102414045354,
+        "subgroup_auc": 0.9709478012652866,
+        "bpsn_auc": 0.9664096639726677,
+        "bnsp_auc": 0.9729722089848725
+      },
+      "jewish": {
+        "n": 3430,
+        "subgroup_pos_rate": 0.05276967930029155,
+        "subgroup_auc": 0.9412364875550318,
+        "bpsn_auc": 0.9497283393655737,
+        "bnsp_auc": 0.964487291399309
+      },
+      "muslim": {
+        "n": 8863,
+        "subgroup_pos_rate": 0.0683741396818233,
+        "subgroup_auc": 0.9324492549775746,
+        "bpsn_auc": 0.9247688362486116,
+        "bnsp_auc": 0.9754321614580123
+      },
+      "hindu": {
+        "n": 271,
+        "subgroup_pos_rate": 0.03690036900369004,
+        "subgroup_auc": 0.971647509578544,
+        "bpsn_auc": 0.9517470804775608,
+        "bnsp_auc": 0.981396603827889
+      },
+      "buddhist": {
+        "n": 269,
+        "subgroup_pos_rate": 0.040892193308550186,
+        "subgroup_auc": 0.8886539816772375,
+        "bpsn_auc": 0.9612573082969558,
+        "bnsp_auc": 0.9295796758679109
+      },
+      "atheist": {
+        "n": 709,
+        "subgroup_pos_rate": 0.04231311706629055,
+        "subgroup_auc": 0.9626411389297987,
+        "bpsn_auc": 0.9473391346942687,
+        "bnsp_auc": 0.9788610903314585
+      },
+      "other_religion": {
+        "n": 145,
+        "subgroup_pos_rate": 0.05517241379310345,
+        "subgroup_auc": 0.9854014598540146,
+        "bpsn_auc": 0.9574750560024928,
+        "bnsp_auc": 0.9884928846494334
+      },
+      "black": {
+        "n": 6027,
+        "subgroup_pos_rate": 0.11614401858304298,
+        "subgroup_auc": 0.9265804929067553,
+        "bpsn_auc": 0.9080248323213083,
+        "bnsp_auc": 0.9788930057009415
+      },
+      "white": {
+        "n": 10250,
+        "subgroup_pos_rate": 0.10224390243902438,
+        "subgroup_auc": 0.930281294640561,
+        "bpsn_auc": 0.9134257532359387,
+        "bnsp_auc": 0.9790350337570518
+      },
+      "asian": {
+        "n": 2174,
+        "subgroup_pos_rate": 0.04415823367065318,
+        "subgroup_auc": 0.9663488530638434,
+        "bpsn_auc": 0.9674072798322575,
+        "bnsp_auc": 0.9684787554248915
+      },
+      "latino": {
+        "n": 941,
+        "subgroup_pos_rate": 0.05419766206163656,
+        "subgroup_auc": 0.9462436660057282,
+        "bpsn_auc": 0.9425141279319291,
+        "bnsp_auc": 0.9726319476640037
+      },
+      "other_race_or_ethnicity": {
+        "n": 229,
+        "subgroup_pos_rate": 0.06550218340611354,
+        "subgroup_auc": 0.9461059190031152,
+        "bpsn_auc": 0.9402151127164834,
+        "bnsp_auc": 0.9745963096703976
+      },
+      "psychiatric_or_mental_illness": {
+        "n": 2188,
+        "subgroup_pos_rate": 0.08638025594149909,
+        "subgroup_auc": 0.9734840965456273,
+        "bpsn_auc": 0.9504811271136817,
+        "bnsp_auc": 0.9840753997312491
       }
     }
   }
